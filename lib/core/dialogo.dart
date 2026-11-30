@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 /// Mesmo uso do [StatefulBuilder], mas dono de [campos]: libera os
-/// controladores quando o diálogo sai da tela. Liberar logo depois do
+/// controladores (e FocusNodes) quando o diálogo sai da tela. Liberar logo depois do
 /// `showDialog` quebraria o campo, ainda desenhado na animação de saída; aqui
 /// o dispose vem depois dela. Ler `.text` logo após o `await showDialog` é
 /// seguro: o diálogo ainda não saiu da árvore.
 class DonoDosCampos extends StatefulWidget {
-  final List<TextEditingController> campos;
+  final List<ChangeNotifier> campos;
   final StatefulWidgetBuilder builder;
   const DonoDosCampos({required this.campos, required this.builder, super.key});
 

@@ -273,4 +273,65 @@ void main() {
     expect(find.text('Cinema'), findsOneWidget);
     expect(find.text('pão doce'), findsOneWidget);
   });
+
+  testWidgets('gasto novo: valor primeiro, já com o foco', (tester) async {
+    await abrir(tester);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    final valor = find.widgetWithText(TextField, 'Valor (R\$)');
+    final desc = find.widgetWithText(TextField, 'Descrição');
+    expect(tester.widget<TextField>(valor).autofocus, isTrue);
+    expect(tester.getTopLeft(valor).dy,
+        lessThan(tester.getTopLeft(desc).dy));
+  });
+
+  testWidgets('descrição sugere e traz categoria e gastador da última vez',
+      (tester) async {
+    tester.view.physicalSize = const Size(360 * 3, 1200 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final repo = RepositorioMemoria()
+      ..dados.gastadores.add(Gastador('Ana', DateTime(1990), Sexo.f, id: 'a'))
+      ..dados.compras.add(Compra(DateTime(2026, 9, 1), 8,
+          descricao: 'Café', categoria: 'Lazer', gastador: 'a'));
+    final store = Store(repo);
+    await store.carregar();
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: store, child: const MaterialApp(home: ComprasPage())));
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Descrição'), 'caf');
+    await tester.pumpAndSettle();
+    // a sugestão fica por cima da lista de gastos (que também tem "Café")
+    await tester.tap(find.widgetWithText(ListTile, 'Café').last);
+    await tester.pumpAndSettle();
+    await preencherESalvar(tester, '9');
+
+    final novo = store.compras.firstWhere((c) => c.valor == 9);
+    expect(novo.descricao, 'Café');
+    expect(novo.categoria, 'Lazer');
+    expect(novo.gastador, 'a');
+  });
+
+  testWidgets('repetir último copia o lançamento com a data de hoje',
+      (tester) async {
+    final antigo = Compra(DateTime(2026, 1, 5), 12.5,
+        descricao: 'Padaria', categoria: 'Alimentação');
+    final (store, _) = await abrir(tester, compras: [antigo]);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Repetir último'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(store.compras.length, 2);
+    final novo = store.compras.firstWhere((c) => c.id != antigo.id);
+    expect((novo.descricao, novo.valor, novo.categoria),
+        ('Padaria', 12.5, 'Alimentação'));
+    final hoje = DateTime.now();
+    expect((novo.data.year, novo.data.month, novo.data.day),
+        (hoje.year, hoje.month, hoje.day));
+  });
 }

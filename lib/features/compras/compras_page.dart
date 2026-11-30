@@ -63,23 +63,72 @@ class ComprasPage extends StatefulWidget {
     final parcelasCampo = TextEditingController(text: '1');
     final divididos = <String>{...?r?.gastadores};
     var parcelas = 1;
+    // gasto novo do dia a dia: valor primeiro (teclado já aberto), descrição
+    // que sugere e preenche o resto da última vez, e "repetir último"
+    final rapido = c == null && !recorrente;
+    final focoDesc = FocusNode();
+    final ultimo = rapido ? ultimoLancamento(store.compras) : null;
+    void preencherDe(String descricao) {
+      final u = ultimoCom(store.compras, descricao);
+      if (u == null) return;
+      // categoria/gastador excluídos depois: não volta
+      cat = store.categorias(TipoCategoria.compra).contains(u.categoria)
+          ? u.categoria
+          : cat;
+      ev = store.categorias(TipoCategoria.evento).contains(u.evento)
+          ? u.evento
+          : ev;
+      divididos
+        ..clear()
+        ..addAll(u.gastadores
+            .where((id) => store.gastadores.any((g) => g.id == id)));
+    }
+
+    Widget campoDesc() => TextField(
+        controller: desc,
+        decoration: const InputDecoration(labelText: 'Descrição'));
 
     // o diálogo devolve o valor já validado, ou null se cancelado
     final v = await showDialog<double>(
       context: context,
       builder: (ctx) => DonoDosCampos(
-        campos: [desc, valor, parcelasCampo, diaCampo],
+        campos: [desc, valor, parcelasCampo, diaCampo, focoDesc],
         builder: (ctx, setD) => AlertDialog(
           title: Text(recorrente
               ? (r == null ? 'Novo gasto recorrente' : 'Editar gasto recorrente')
               : (c == null ? 'Novo gasto' : 'Editar gasto')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(
-                  controller: desc,
-                  decoration: const InputDecoration(labelText: 'Descrição')),
+              if (ultimo != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ActionChip(
+                    avatar: const Icon(Icons.replay, size: 18),
+                    tooltip: 'Repetir último',
+                    label: Text([
+                      if (semParcela(ultimo.compra.descricao).isNotEmpty)
+                        semParcela(ultimo.compra.descricao),
+                      fmtValor(ultimo.total),
+                    ].join(' · ')),
+                    // data continua hoje e 1 parcela: só copia o que se repete
+                    onPressed: () => setD(() {
+                      final u = ultimo.compra;
+                      valor.text = fmtNumero(ultimo.total);
+                      desc.text = semParcela(u.descricao);
+                      erroValor = null;
+                      cat = u.categoria.isEmpty ? null : u.categoria;
+                      ev = u.evento.isEmpty ? null : u.evento;
+                      divididos
+                        ..clear()
+                        ..addAll(ultimo.gastadores.where(
+                            (id) => store.gastadores.any((g) => g.id == id)));
+                    }),
+                  ),
+                ),
+              if (!rapido) campoDesc(),
               TextField(
                   controller: valor,
+                  autofocus: rapido,
                   onChanged: (_) {
                     if (erroValor != null) setD(() => erroValor = null);
                   },
@@ -87,6 +136,41 @@ class ComprasPage extends StatefulWidget {
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                       labelText: 'Valor (R\$)', errorText: erroValor)),
+              if (rapido)
+                RawAutocomplete<String>(
+                  textEditingController: desc,
+                  focusNode: focoDesc,
+                  optionsBuilder: (v) =>
+                      sugestoesDescricao(store.compras, v.text),
+                  onSelected: (d) => setD(() => preencherDe(d)),
+                  fieldViewBuilder: (_, ctl, foco, __) => TextField(
+                      controller: ctl,
+                      focusNode: foco,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration:
+                          const InputDecoration(labelText: 'Descrição')),
+                  optionsViewBuilder: (_, escolher, opcoes) => Align(
+                    alignment: Alignment.topLeft,
+                    child: Material(
+                      elevation: 4,
+                      child: ConstrainedBox(
+                        constraints:
+                            const BoxConstraints(maxHeight: 220, maxWidth: 280),
+                        child: ListView(
+                          padding: EdgeInsets.zero,
+                          shrinkWrap: true,
+                          children: [
+                            for (final o in opcoes)
+                              ListTile(
+                                  dense: true,
+                                  title: Text(o),
+                                  onTap: () => escolher(o)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 8),
               _drop(
                   'Categoria do gasto',

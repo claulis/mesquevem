@@ -1,5 +1,4 @@
-Novidades da v2.0.8:
-• Tela principal mais enxuta: os painéis por categoria, evento e gastador começam fechados; um toque abre.
-• Insight em destaque logo abaixo do cartão do mês. Tocar leva direto aos gastos que explicam o aviso (ex.: a categoria que passou do limite). Embaixo dele, "Ver todos os N insights" abre a lista completa.
-• Na tela de Insights, os de categoria e evento também abrem a lista dos gastos.
-• Excluir um gasto agora é na hora, com "Desfazer" na barra de baixo, sem a pergunta "Tem certeza?".
+Novidades da v2.0.9:
+• Lançar gasto ficou mais rápido: o formulário abre no campo Valor, com o teclado já aberto.
+• A descrição sugere o que você já lançou (ex.: digite "merc" e aparece "Supermercado"). Ao tocar na sugestão, a categoria e os gastadores da última vez vêm junto.
+• Botão ↻ no topo do formulário repete o último lançamento (descrição, valor, categoria, evento e gastadores) com a data de hoje.
