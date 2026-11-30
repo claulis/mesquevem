@@ -5,7 +5,10 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Config → Atualizar: abrir o instalador com o APK baixado -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- allowBackup=false: o app promete "sem nuvem"; sem isso o backup automático
+         do Android copiava os dados para o Google Drive. Trocar de celular: Config → Backup. -->
     <application
+        android:allowBackup="false"
         android:label="Mês que Vem"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

@@ -36,16 +36,20 @@ Future<void> abrir(WidgetTester tester, RepositorioMemoria repo) async {
 
 void main() {
   // aviso de privacidade já aceito: os testes vão direto à tela principal
-  setUp(() => SharedPreferences.setMockInitialValues(
-      {chaveAvisoPrivacidade: true}));
+  setUp(() =>
+      SharedPreferences.setMockInitialValues({chaveAvisoPrivacidade: true}));
 
   testWidgets('primeira abertura mostra o aviso de privacidade uma vez',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     await abrir(tester, RepositorioMemoria());
-    for (final t in textosAvisoPrivacidade) {
-      expect(find.text(t), findsOneWidget);
+    for (final (_, palavra) in palavrasRiscadas) {
+      expect(find.text(palavra), findsOneWidget);
     }
+    for (final t in textosAvisoPrivacidade) {
+      expect(find.textContaining(t, findRichText: true), findsOneWidget);
+    }
+    expect(find.text(tituloLgpd), findsNothing); // LGPD só em Config
     expect(find.byType(NavigationBar), findsNothing);
 
     await tester.tap(find.text(botaoAvisoPrivacidade));
@@ -65,7 +69,9 @@ void main() {
     await tester.scrollUntilVisible(find.text('Sobre a privacidade'), 100);
     await tester.tap(find.text('Sobre a privacidade'));
     await tester.pumpAndSettle();
-    expect(find.text(textosAvisoPrivacidade.first), findsOneWidget);
+    expect(find.text('cadastro'), findsOneWidget);
+    expect(find.text(tituloLgpd), findsOneWidget);
+    expect(find.textContaining('art. 18', findRichText: true), findsOneWidget);
     await tester.tap(find.text(botaoAvisoPrivacidade));
     await tester.pumpAndSettle();
     expect(find.text('Sobre a privacidade'), findsOneWidget);
@@ -140,10 +146,7 @@ void main() {
     expect(find.text('R\$ 42,00'), findsWidgets);
 
     // abas: a atual fica destacada na barra
-    for (final (aba, titulo) in [
-      ('Gastos', 'Gastos'),
-      ('Config', 'Config')
-    ]) {
+    for (final (aba, titulo) in [('Gastos', 'Gastos'), ('Config', 'Config')]) {
       await tester.tap(aba_(aba));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, titulo), findsOneWidget);

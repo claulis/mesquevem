@@ -128,7 +128,7 @@ class ConfigPage extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.lock_outline),
           title: const Text('Sobre a privacidade'),
-          subtitle: const Text('Seus dados ficam só neste celular'),
+          subtitle: const Text('Seus dados ficam só neste celular · LGPD'),
           onTap: () => abrir(const AvisoPrivacidadePage()),
         ),
       ]),
