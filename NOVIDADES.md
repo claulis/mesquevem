@@ -1,3 +1,3 @@
-Novidades da v2.0.4:
-• Pesquisa nos gastos: na aba Gastos, toque na lupa e filtre por nome, período, evento e gastador, sozinhos ou combinados. Aparecem quantos gastos e o total encontrado.
-• Atualização mostra as novidades: ao achar uma versão nova, a tela de atualização diz o que ela traz.
+Novidades da v2.0.6:
+• Aviso de privacidade na primeira abertura: o app não tem cadastro, senha nem nuvem; seus dados ficam só no celular, então faça backup. A internet só é usada para atualizar a versão.
+• O aviso continua disponível em Config → Sobre a privacidade.

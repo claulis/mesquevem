@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:compras/app.dart';
+import 'package:compras/features/inicio/aviso_privacidade_page.dart';
 import 'package:compras/features/previsao/home_page.dart';
 import 'package:compras/data/compra.dart';
 import 'package:compras/data/repositorio.dart';
@@ -34,6 +35,42 @@ Future<void> abrir(WidgetTester tester, RepositorioMemoria repo) async {
 }
 
 void main() {
+  // aviso de privacidade já aceito: os testes vão direto à tela principal
+  setUp(() => SharedPreferences.setMockInitialValues(
+      {chaveAvisoPrivacidade: true}));
+
+  testWidgets('primeira abertura mostra o aviso de privacidade uma vez',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await abrir(tester, RepositorioMemoria());
+    for (final t in textosAvisoPrivacidade) {
+      expect(find.text(t), findsOneWidget);
+    }
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.tap(find.text(botaoAvisoPrivacidade));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(
+        (await SharedPreferences.getInstance()).getBool(chaveAvisoPrivacidade),
+        isTrue);
+
+    // reabrir o app: vai direto à tela principal
+    await abrir(tester, RepositorioMemoria());
+    expect(find.text(botaoAvisoPrivacidade), findsNothing);
+
+    // e continua acessível em Config → Sobre a privacidade
+    await tester.tap(aba_('Config'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Sobre a privacidade'), 100);
+    await tester.tap(find.text('Sobre a privacidade'));
+    await tester.pumpAndSettle();
+    expect(find.text(textosAvisoPrivacidade.first), findsOneWidget);
+    await tester.tap(find.text(botaoAvisoPrivacidade));
+    await tester.pumpAndSettle();
+    expect(find.text('Sobre a privacidade'), findsOneWidget);
+  });
+
   testWidgets('toque na categoria lista os gastos dela (mês ou todos)',
       (tester) async {
     final hoje = DateTime.now();
@@ -64,7 +101,6 @@ void main() {
 
   testWidgets('olho da Home oculta e mostra os valores em todas as abas',
       (tester) async {
-    SharedPreferences.setMockInitialValues({});
     addTearDown(() => valoresOcultos = false);
     await tester.pumpWidget(MultiProvider(providers: [
       ChangeNotifierProvider(

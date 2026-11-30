@@ -8,6 +8,7 @@ import '../../state/store.dart';
 import '../backup/backup_page.dart';
 import '../categorias/categoria_page.dart';
 import '../gastadores/gastadores_page.dart';
+import '../inicio/aviso_privacidade_page.dart';
 import 'atualizar_page.dart';
 import 'fundo_page.dart';
 import 'recorrentes_page.dart';
@@ -123,6 +124,12 @@ class ConfigPage extends StatelessWidget {
           leading: const Icon(Icons.system_update),
           title: const Text('Atualizar'),
           onTap: () => abrir(const AtualizarPage()),
+        ),
+        ListTile(
+          leading: const Icon(Icons.lock_outline),
+          title: const Text('Sobre a privacidade'),
+          subtitle: const Text('Seus dados ficam só neste celular'),
+          onTap: () => abrir(const AvisoPrivacidadePage()),
         ),
       ]),
     );

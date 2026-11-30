@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/confirmar.dart';
 import '../../core/ambiente.dart';
 import '../../core/salvar.dart';
 import '../../data/repositorio.dart';
 import '../../state/store.dart';
+import 'aviso_privacidade_page.dart';
 import 'principal_page.dart';
 
 /// Carrega os dados; mostra a home ou, se falhar, a tela de erro.
@@ -20,12 +22,17 @@ class _InicioPageState extends State<InicioPage> {
   late Future<void> _carga;
   // app aberto em segundo plano quando o dia de um recorrente chega
   late final AppLifecycleListener _ciclo;
+  // primeira abertura: o aviso de privacidade vem antes da tela principal
+  var _aviso = false;
 
   @override
   void initState() {
     super.initState();
     _store = context.read<Store>();
-    _carga = _store.carregar();
+    _carga = Future.wait([
+      _store.carregar(),
+      avisoPendente().then((v) => _aviso = v),
+    ]);
     _ciclo = AppLifecycleListener(
         onResume: () => _store.lancarRecorrentes().catchError((_) {}));
   }
@@ -66,6 +73,17 @@ class _InicioPageState extends State<InicioPage> {
               tentarDeNovo: () => _repetir(_store.carregar),
               recomecar: _recomecar,
             );
+          }
+          if (_aviso) {
+            return AvisoPrivacidadePage(aoEntender: () async {
+              setState(() => _aviso = false);
+              try {
+                await (await SharedPreferences.getInstance())
+                    .setBool(chaveAvisoPrivacidade, true);
+              } on Exception {
+                // não gravou: o aviso volta na próxima abertura
+              }
+            });
           }
           return const PrincipalPage();
         },
