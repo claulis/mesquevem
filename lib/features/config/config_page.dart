@@ -8,6 +8,7 @@ import '../../state/store.dart';
 import '../backup/backup_page.dart';
 import '../categorias/categoria_page.dart';
 import '../gastadores/gastadores_page.dart';
+import '../familia/familia_page.dart';
 import '../inicio/aviso_privacidade_page.dart';
 import 'atualizar_page.dart';
 import 'fundo_page.dart';
@@ -124,6 +125,12 @@ class ConfigPage extends StatelessWidget {
           leading: const Icon(Icons.system_update),
           title: const Text('Atualizar'),
           onTap: () => abrir(const AtualizarPage()),
+        ),
+        ListTile(
+          leading: const Icon(Icons.family_restroom),
+          title: const Text('Família (vários celulares)'),
+          subtitle: const Text('Juntar os gastos no celular central'),
+          onTap: () => abrir(const FamiliaPage()),
         ),
         ListTile(
           leading: const Icon(Icons.lock_outline),

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:compras/core/erros.dart';
 import 'package:compras/data/compra.dart';
+import 'package:compras/data/familia.dart' show pacoteDe;
 import 'package:compras/data/repositorio.dart';
 import 'package:compras/features/backup/backup_page.dart';
 import 'package:compras/state/store.dart';
@@ -291,5 +292,17 @@ void main() {
     expect(() => Dados.deTexto(b('-1e301')), throwsFormatException);
     // valores enormes de versões antigas continuam importáveis
     expect(Dados.deTexto(b('5e25')).compras.single.valor, 5e25);
+  });
+
+  testWidgets('importar gastos de outro celular (pacote) é recusado',
+      (tester) async {
+    final repo = RepositorioMemoria()
+      ..dados.compras.add(Compra(DateTime(2026, 9, 1), 7));
+    final store = await abrirBackup(tester, repo,
+        abrir: () async => pacoteDe([Compra(DateTime(2026, 9, 2), 1)], []));
+    await tester.tap(find.text('Importar dados'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Config → Família → Receber'), findsOneWidget);
+    expect(store.compras.single.valor, 7);
   });
 }

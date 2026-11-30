@@ -5,6 +5,7 @@ import '../core/erros.dart';
 import '../data/compra.dart';
 import '../data/gastador.dart';
 import '../data/recorrente.dart';
+import '../data/familia.dart';
 import '../data/repositorio.dart';
 
 enum TipoCategoria {
@@ -68,6 +69,17 @@ class Store extends ChangeNotifier {
 
   /// Substitui todos os dados pelos de um backup já validado ([Dados.deTexto]).
   Future<void> importar(Dados dados) => _naFila(() => _trocar(dados));
+
+  /// O que [receberPacote] faria, sem alterar nada (para a confirmação).
+  ResultadoPacote previaPacote(Dados p) => juntarPacote(_d.copia(), p);
+
+  /// Junta os gastos enviados por outro celular ([lerPacote]) numa gravação
+  /// só; o que já existe aqui (mesmo id) fica como está.
+  Future<ResultadoPacote> receberPacote(Dados p) async {
+    late ResultadoPacote r;
+    await _alterar((d) => r = juntarPacote(d, p));
+    return r;
+  }
 
   /// Descarta os dados e volta ao padrão. Só para depois de [DadosCorrompidos]
   /// e com confirmação do usuário: se [DadosCorrompidos.copiaGuardada] for

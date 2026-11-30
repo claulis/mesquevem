@@ -8,6 +8,7 @@ import '../../core/confirmar.dart';
 import '../../core/ambiente.dart';
 import '../../core/erros.dart';
 import '../../core/salvar.dart';
+import '../../data/familia.dart' show ehPacote;
 import '../../data/repositorio.dart';
 import '../../state/store.dart';
 
@@ -107,6 +108,11 @@ class BackupPage extends StatelessWidget {
       try {
         // dentro do try: arquivo que não é UTF-8 também é "arquivo inválido"
         final texto = await abrirArquivo();
+        if (texto != null && ehPacote(texto)) {
+          // gastos de outro celular não substituem tudo: juntam
+          throw const ErroDoApp('este arquivo são gastos enviados por outro '
+              'celular; use Config → Família → Receber');
+        }
         if (texto != null) dados = Dados.deTexto(texto);
       } on DadosDeVersaoMaisNova {
         throw const ErroDoApp('o backup é de uma versão mais nova do app; '

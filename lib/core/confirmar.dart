@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 Future<bool> confirmar(BuildContext context, String msg,
-        {String acao = 'Excluir'}) async =>
+        {String acao = 'Excluir', String cancelar = 'Cancelar'}) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -9,7 +9,7 @@ Future<bool> confirmar(BuildContext context, String msg,
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(cancelar)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true), child: Text(acao)),
         ],
