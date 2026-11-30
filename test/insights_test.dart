@@ -173,4 +173,52 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Insights'), findsOneWidget);
     expect(find.byType(Card), findsNWidgets(n));
   });
+
+  test(
+      'limite e categoria acima da média levam aos gastos; teto fica no cartão',
+      () {
+    final i = insights(
+        compras: [
+          Compra(dia10, 90, categoria: 'Lazer'),
+          Compra(DateTime(2026, 8, 5), 30, categoria: 'Lazer'),
+        ],
+        hoje: dia10,
+        teto: 1000,
+        limCompra: const {'Lazer': 50},
+        limEvento: const {},
+        gastadores: const [],
+        previsao: 0);
+    Insight de(String inicio) =>
+        i.firstWhere((x) => x.texto.startsWith(inicio));
+    expect(de('Lazer passou do limite').alvo, (TipoCategoria.compra, 'Lazer'));
+    expect(de('Lazer: ').alvo, (TipoCategoria.compra, 'Lazer'));
+    expect(de('Pode gastar').noCartao, isTrue);
+    expect(de('No ritmo').noCartao, isFalse);
+    expect(de('No ritmo').alvo, isNull);
+  });
+
+  testWidgets('home: insight em destaque abre os gastos da categoria',
+      (tester) async {
+    final store = Store(RepositorioMemoria());
+    await tester.runAsync(() async {
+      await store.carregar();
+      await store.editarCategoria(TipoCategoria.compra, 'Lazer', 'Lazer', 10);
+      await store.salvarCompra(
+          Compra(DateTime.now(), 30, descricao: 'Cinema', categoria: 'Lazer'));
+    });
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: store, child: const MaterialApp(home: HomePage())));
+    await tester.pumpAndSettle();
+
+    final destaque = find.byKey(const Key('insightDestaque'));
+    expect(
+        find.descendant(
+            of: destaque,
+            matching: find.text('Lazer passou do limite em R\$ 20,00')),
+        findsOneWidget);
+    await tester.tap(destaque);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Lazer'), findsOneWidget);
+    expect(find.text('Cinema'), findsOneWidget);
+  });
 }

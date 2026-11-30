@@ -85,11 +85,10 @@ class HomePage extends StatefulWidget {
   }
 
   /// Painel sanfona com o total do mês à direita; vazio, "Nenhum gasto no
-  /// mês". Começa aberto.
+  /// mês". Começa fechado: a tela abre enxuta e o toque mostra os itens.
   static Widget _painel(BuildContext context, String titulo, double total,
           List<Widget> itens) =>
       ExpansionTile(
-        initiallyExpanded: true,
         tilePadding: EdgeInsets.zero,
         title: Text(titulo, style: Theme.of(context).textTheme.titleSmall),
         subtitle: Text(fmtValor(total)),
@@ -128,12 +127,13 @@ class HomePage extends StatefulWidget {
   /// lista aberta no toque).
   static Widget _secaoGastador(
       BuildContext context, Store store, DateTime mes) {
-    final gastos = porGastador(store.compras, mes, (id) => id).entries
+    final gastos = porGastador(store.compras, mes, (id) => id)
+        .entries
         .where((e) => e.value > 0)
         .toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    return _painel(context, 'Por gastador',
-        gastos.fold(0.0, (s, e) => s + e.value), [
+    return _painel(
+        context, 'Por gastador', gastos.fold(0.0, (s, e) => s + e.value), [
       for (final MapEntry(key: id, value: v) in gastos)
         ListTile(
           dense: true,
@@ -274,12 +274,16 @@ class _HomePageState extends State<HomePage> {
     final privacidade = context.watch<Privacidade?>();
     final imagem = fundo?.arquivo;
     final tema = Theme.of(context).textTheme;
-    final nInsights = insightsDe(store, hoje, valorPrevisto: valor).length;
+    final lista = insightsDe(store, hoje, valorPrevisto: valor);
+    final nInsights = lista.length;
+    // destaque: o mais urgente que o cartão do mês ainda não mostra
+    final destaque = lista.where((i) => !i.noCartao).firstOrNull;
     return Scaffold(
       appBar: AppBar(title: const Text('Mês que Vem'), actions: [
         if (privacidade != null)
           IconButton(
-            tooltip: privacidade.ocultos ? 'Mostrar valores' : 'Ocultar valores',
+            tooltip:
+                privacidade.ocultos ? 'Mostrar valores' : 'Ocultar valores',
             icon: Icon(privacidade.ocultos
                 ? Icons.visibility_off_outlined
                 : Icons.visibility_outlined),
@@ -288,8 +292,8 @@ class _HomePageState extends State<HomePage> {
         IconButton(
           tooltip: 'Gráficos',
           icon: const Icon(Icons.bar_chart),
-          onPressed: () => Navigator.push(context,
-              MaterialPageRoute(builder: (_) => GraficosPage(visto))),
+          onPressed: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => GraficosPage(visto))),
         ),
         // contador como o de notificações: some quando não há insight
         IconButton(
@@ -411,6 +415,24 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
+                    if (mesAtual && destaque != null)
+                      Card(
+                        key: const Key('insightDestaque'),
+                        child: ListTile(
+                          leading: destaque.alerta
+                              ? const Icon(Icons.warning_amber, color: corAcima)
+                              : const Icon(Icons.lightbulb_outline),
+                          title: Text(destaque.texto),
+                          trailing:
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                            if (nInsights > 1)
+                              Text('+${nInsights - 1}',
+                                  style: tema.labelMedium),
+                            const Icon(Icons.chevron_right),
+                          ]),
+                          onTap: () => abrirInsight(context, destaque),
+                        ),
+                      ),
                     Card(
                       child: ListTile(
                         title: const Text('Previsão para o mês que vem'),

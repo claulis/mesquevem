@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/dialogo.dart';
-import '../../core/confirmar.dart';
 import '../../core/format.dart';
 import '../../core/salvar.dart';
 import '../../data/compra.dart';
@@ -299,15 +298,31 @@ class ComprasPage extends StatefulWidget {
           IconButton(
             icon: const Icon(Icons.delete),
             tooltip: 'Excluir',
+            // sem "Tem certeza?": exclui na hora e oferece Desfazer
+            // (a Compra é imutável; salvarCompra a recria com o mesmo id)
             onPressed: () async {
               final store = context.read<Store>();
-              if (!await confirmar(context, 'Excluir este gasto?')) {
+              final avisos = ScaffoldMessenger.of(context);
+              if (!await avisandoFalha(
+                  context, () => store.removerCompra(c.id),
+                  falha: 'Não foi possível excluir')) {
                 return;
               }
-              if (!context.mounted) return;
-              await avisandoFalha(
-                  context, () => store.removerCompra(c.id),
-                  falha: 'Não foi possível excluir');
+              avisos
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(
+                  content: const Text('Gasto excluído'),
+                  action: SnackBarAction(
+                      label: 'Desfazer',
+                      onPressed: () async {
+                        try {
+                          await store.salvarCompra(c);
+                        } catch (_) {
+                          avisos.showSnackBar(const SnackBar(
+                              content: Text('Não foi possível desfazer')));
+                        }
+                      }),
+                ));
             },
           ),
         ]),

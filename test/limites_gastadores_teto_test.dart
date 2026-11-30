@@ -137,6 +137,7 @@ void main() {
     });
     await tester.pumpWidget(ChangeNotifierProvider.value(
         value: store, child: const MaterialApp(home: HomePage())));
+    await abrirPaineis(tester);
 
     Color? cor(String texto) =>
         tester.widget<Text>(find.text(texto)).style?.color;
@@ -187,6 +188,7 @@ void main() {
     });
     await tester.pumpWidget(ChangeNotifierProvider.value(
         value: store, child: const MaterialApp(home: HomePage())));
+    await abrirPaineis(tester);
 
     // maior gasto primeiro
     expect(tester.getTopLeft(find.text('Transporte')).dy,
@@ -218,6 +220,7 @@ void main() {
     });
     await tester.pumpWidget(ChangeNotifierProvider.value(
         value: store, child: const MaterialApp(home: HomePage())));
+    await abrirPaineis(tester);
 
     for (final t in ['Por categoria', 'Por evento', 'Por gastador']) {
       expect(find.text(t), findsOneWidget);
@@ -294,8 +297,8 @@ void main() {
     final hoje = DateTime.now();
     await tester.runAsync(() async {
       await store.definirTeto(50);
-      await store.salvarCompras(
-          gerarGastos(data: hoje, total: 90, parcelas: 3));
+      await store
+          .salvarCompras(gerarGastos(data: hoje, total: 90, parcelas: 3));
     });
     await tester.pumpWidget(ChangeNotifierProvider.value(
         value: store, child: const MaterialApp(home: HomePage())));
@@ -307,11 +310,20 @@ void main() {
       expect(seta('Próximo mês').onPressed, isNotNull, reason: 'parcela $i');
       await tester.tap(find.byTooltip('Próximo mês'));
       await tester.pump();
-      expect(find.text(nome(DateTime(hoje.year, hoje.month + i))),
-          findsOneWidget);
+      expect(
+          find.text(nome(DateTime(hoje.year, hoje.month + i))), findsOneWidget);
       expect(find.text('Já lançado no mês'), findsOneWidget);
       expect(find.text('Sobram R\$ 20,00 do teto'), findsOneWidget);
     }
     expect(seta('Próximo mês').onPressed, isNull, reason: 'última parcela');
   });
+}
+
+/// Os painéis da Home começam fechados: abre os três.
+Future<void> abrirPaineis(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  for (final t in ['Por categoria', 'Por evento', 'Por gastador']) {
+    await tester.tap(find.text(t));
+    await tester.pumpAndSettle();
+  }
 }

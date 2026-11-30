@@ -91,6 +91,10 @@ void main() {
                 descricao: 'Feira', categoria: 'Alimentação'),
             Compra(hoje, 40, descricao: 'Ônibus', categoria: 'Transporte'),
           ]));
+    await tester.tap(find.text('Por categoria')); // painéis começam fechados
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Alimentação'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Alimentação'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Alimentação'), findsOneWidget);
@@ -185,7 +189,8 @@ void main() {
     expect(repo.dados.compras.single.valor, 12.5);
   });
 
-  testWidgets('excluir compra pela tela remove do store', (tester) async {
+  testWidgets('excluir compra exclui na hora e Desfazer traz de volta',
+      (tester) async {
     await abrir(
         tester,
         RepositorioMemoria()
@@ -196,9 +201,12 @@ void main() {
     expect(find.text('Café'), findsOneWidget);
     await tester.tap(find.byTooltip('Excluir'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Excluir'));
-    await tester.pumpAndSettle();
     expect(find.text('Toque em + para adicionar'), findsOneWidget);
+    expect(find.text('Gasto excluído'), findsOneWidget);
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Café'), findsOneWidget);
   });
 
   testWidgets('dados corrompidos: detalhe sem prefixo técnico', (tester) async {

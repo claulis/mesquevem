@@ -106,10 +106,9 @@ void main() {
     repo.falhaAoSalvar = const FalhaAoSalvar('disco cheio');
     await tester.tap(find.byTooltip('Excluir'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Excluir'));
-    await tester.pumpAndSettle();
 
     expect(find.textContaining('Não foi possível excluir'), findsOneWidget);
+    expect(find.text('Gasto excluído'), findsNothing);
     expect(store.compras.length, 1);
   });
 

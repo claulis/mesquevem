@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../state/privacidade.dart';
 import '../../state/store.dart';
+import '../compras/gastos_da_categoria_page.dart';
 import 'home_page.dart' show corAcima;
 import 'insights.dart';
 import 'previsao.dart';
@@ -20,6 +21,21 @@ List<Insight> insightsDe(Store store, DateTime hoje, {double? valorPrevisto}) =>
         previsao: valorPrevisto ?? previsao(store.compras, hoje).$1,
       ),
     ]..sort((a, b) => (b.alerta ? 1 : 0) - (a.alerta ? 1 : 0));
+
+/// Abre os gastos que explicam o insight; sem [Insight.alvo], a lista de
+/// insights (ou nada, se já estiver nela: [naLista]).
+void abrirInsight(BuildContext context, Insight i, {bool naLista = false}) {
+  final alvo = i.alvo;
+  if (alvo == null && naLista) return;
+  final hoje = DateTime.now();
+  Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (_) => alvo == null
+              ? const InsightsPage()
+              : GastosDaCategoriaPage(
+                  alvo.$1, alvo.$2, DateTime(hoje.year, hoje.month))));
+}
 
 /// Todos os cartões de insight. Aberta pelo botão com o contador na Home.
 class InsightsPage extends StatelessWidget {
@@ -47,6 +63,12 @@ class InsightsPage extends StatelessWidget {
                         ? const Icon(Icons.warning_amber, color: corAcima)
                         : const Icon(Icons.lightbulb_outline),
                     title: Text(i.texto),
+                    // com alvo: leva aos gastos que explicam o insight
+                    trailing:
+                        i.alvo == null ? null : const Icon(Icons.chevron_right),
+                    onTap: i.alvo == null
+                        ? null
+                        : () => abrirInsight(context, i, naLista: true),
                   ),
                 ),
             ]),

@@ -16,7 +16,7 @@
 [![SharedPreferences](https://img.shields.io/badge/dados-SharedPreferences-00897B)](https://pub.dev/packages/shared_preferences)
 [![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/claulis/mesquevem/actions)
 [![Release](https://img.shields.io/github/v/release/claulis/mesquevem?label=vers%C3%A3o&color=009C3B)](https://github.com/claulis/mesquevem/releases/latest)
-[![Testes](https://img.shields.io/badge/testes-193%20passando-brightgreen)](test)
+[![Testes](https://img.shields.io/badge/testes-195%20passando-brightgreen)](test)
 [![Feito com](https://img.shields.io/badge/feito%20com-%E2%98%95%20e%20boletos-FFDF00)](#)
 
 </div>
@@ -39,7 +39,7 @@ Tudo **offline** e no próprio celular. Sem cadastro, sem nuvem, sem ninguém ve
 
 | | Funcionalidade | O que faz |
 |---|---|---|
-| 🏠 | **Tela principal** | Cartão do mês no topo: gasto até agora, teto, barra e quanto ainda dá para gastar por dia. Setas (ou deslizar o cartão) mostram os meses anteriores. A previsão fica num cartão menor, com o método no ⓘ. Embaixo, três painéis sanfona (abrem e fecham com um toque): por categoria, por evento e por gastador; tocar num item lista os gastos dele |
+| 🏠 | **Tela principal** | Cartão do mês no topo: gasto até agora, teto, barra e quanto ainda dá para gastar por dia. Setas (ou deslizar o cartão) mostram os meses anteriores. Logo abaixo, o insight mais urgente em destaque (toque leva aos gastos que o explicam). A previsão fica num cartão menor, com o método no ⓘ. Embaixo, três painéis sanfona, fechados até o toque: por categoria, por evento e por gastador; tocar num item lista os gastos dele |
 | 🧭 | **Navegação** | Barra de baixo com **Início · Gastos · Config**, com a aba atual destacada. Categorias e Gastadores ficam dentro de Config |
 | 🛒 | **Cadastro de gastos** | Valor, data, descrição, categoria, evento e *gastador*. O botão **+ Gasto** da tela principal abre o formulário direto |
 | 🧾 | **Parcelado e dividido** | Ao lançar um gasto novo, o campo Parcelas (1 a 48) divide o valor total em um gasto por mês, já registrados nos meses seguintes; marcar mais de um gastador (ou "Todos", que marca todos) divide o valor em partes iguais, um gasto para cada. Na tela principal, as setas avançam até o mês da última parcela |
@@ -50,7 +50,7 @@ Tudo **offline** e no próprio celular. Sem cadastro, sem nuvem, sem ninguém ve
 | 🎉 | **Eventos** | Natal, aniversário, viagem… para saber quanto custou aquela festa "simples" |
 | 👨‍👩‍👧 | **Gastadores** | O núcleo familiar (nome, aniversário, sexo). Cada gasto pode ser de alguém ou de **Todos** |
 | 🧢 | **Teto de gastos** | Quanto a família pode gastar no mês, com barra de progresso e a marca do ritmo ideal para hoje |
-| 💡 | **Insights** | Botão 💡 na tela principal com o número de insights no canto, como um contador de notificações. Abre a lista: ritmo do mês, quanto ainda pode gastar por dia, comparação com o mês passado, categorias perto do limite, aniversários chegando (alertas primeiro) |
+| 💡 | **Insights** | Botão 💡 na tela principal com o número de insights no canto, como um contador de notificações. Abre a lista: ritmo do mês, quanto ainda pode gastar por dia, comparação com o mês passado, categorias perto do limite, aniversários chegando (alertas primeiro). Os de categoria e evento têm › e abrem a lista dos gastos |
 | 👁️ | **Ocultar valores** | Botão do olho ao lado do 💡, como nos apps de banco: troca todos os valores por R$ ••••• para tirar print sem expor os gastos. A escolha continua ao reabrir o app |
 | 📊 | **Gráficos** | Botão 📊 na tela principal, para o mês que estiver na tela: últimos 6 meses com o teto e a previsão, ritmo do mês (gasto acumulado contra o ritmo ideal ou o mês anterior), gasto por pessoa (pizza com o total do mês até agora, nome e %, com os gastos sem gastador rateados entre as pessoas), categorias contra a média de 3 meses, mapa de calor dos dias (verde, amarelo e vermelho; com teto, o amarelo é o quanto cabe por dia), custo por evento (este ano e o anterior), composição por categoria e gasto por dia da semana. Tocar numa barra ou num dia mostra o valor, e o ⓘ de cada gráfico explica como lê-lo |
 | 🔮 | **Previsão** | Três métodos estatísticos que se revezam conforme o histórico cresce (veja a seção Previsão de gastos) |
@@ -221,7 +221,7 @@ lib/
     ├── graficos/          #   dados dos 8 gráficos (puros) e a tela
     ├── backup/ · config/  #   backup, fundo, teto, atualizar
     └── inicio/            #   carga inicial, tela de erro e abas
-test/                      # 193 testes (unidade e widget)
+test/                      # 195 testes (unidade e widget)
 tool/make_icon.py          # gera o ícone (calendário nas cores do Brasil)
 ```
 
@@ -237,7 +237,7 @@ tool/make_icon.py          # gera o ícone (calendário nas cores do Brasil)
 
 ```bash
 flutter pub get
-flutter test        # 193 testes
+flutter test        # 195 testes
 flutter run         # com um celular ou emulador Android conectado
 ```
 

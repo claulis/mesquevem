@@ -2,13 +2,21 @@ import 'dart:math';
 import '../../core/format.dart';
 import '../../data/compra.dart';
 import '../../data/gastador.dart';
+import '../../state/store.dart' show TipoCategoria;
 import 'resumo.dart';
 
 /// Quanto ainda dá para gastar por dia até o fim do mês, contando hoje.
 double porDiaAteOFim(double gasto, double teto, DateTime hoje) =>
     (teto - gasto) / (diasNoMes(hoje.year, hoje.month) - hoje.day + 1);
 
-typedef Insight = ({String texto, bool alerta});
+/// [noCartao]: repete o que o cartão do mês já mostra (fica fora do destaque).
+/// [alvo]: a categoria/evento cujos gastos explicam o insight (toque abre).
+typedef Insight = ({
+  String texto,
+  bool alerta,
+  bool noCartao,
+  (TipoCategoria, String)? alvo,
+});
 
 /// Frases automáticas da tela principal, na ordem em que aparecem. Só entram
 /// as que se aplicam aos dados (ex.: sem teto, nada sobre o teto).
@@ -32,18 +40,24 @@ List<Insight> insights({
         texto: 'No ritmo atual você fecha o mês em ${fmtValor(projecao)} '
             '(teto ${fmtValor(teto)})',
         alerta: projecao > teto,
+        noCartao: false,
+        alvo: null,
       ));
     }
     if (mes.total > teto) {
       r.add((
         texto: 'Teto estourado em ${fmtValor(mes.total - teto)}',
-        alerta: true
+        alerta: true,
+        noCartao: true,
+        alvo: null,
       ));
     } else {
       r.add((
         texto: 'Pode gastar ${fmtValor(porDiaAteOFim(mes.total, teto, hoje))} '
             'por dia até o fim do mês',
         alerta: false,
+        noCartao: true,
+        alvo: null,
       ));
     }
   }
@@ -67,12 +81,14 @@ List<Insight> insights({
           : 'Até hoje: ${pct.abs()}% a ${pct > 0 ? 'mais' : 'menos'} que no '
               'mesmo período de $nomeMes',
       alerta: pct > 0,
+      noCartao: false,
+      alvo: null,
     ));
   }
 
-  for (final (lim, gastos) in [
-    (limCompra, mes.porCategoria),
-    (limEvento, mes.porEvento),
+  for (final (tipo, lim, gastos) in [
+    (TipoCategoria.compra, limCompra, mes.porCategoria),
+    (TipoCategoria.evento, limEvento, mes.porEvento),
   ]) {
     for (final MapEntry(key: nome, value: l) in lim.entries) {
       final gasto = gastos[nome] ?? 0;
@@ -80,12 +96,16 @@ List<Insight> insights({
       if (usado > 1) {
         r.add((
           texto: '$nome passou do limite em ${fmtValor(gasto - l)}',
-          alerta: true
+          alerta: true,
+          noCartao: false,
+          alvo: (tipo, nome),
         ));
       } else if (usado >= 0.8) {
         r.add((
           texto: '$nome já usou ${(usado * 100).floor()}% do limite',
-          alerta: true
+          alerta: true,
+          noCartao: false,
+          alvo: (tipo, nome),
         ));
       }
     }
@@ -116,6 +136,8 @@ List<Insight> insights({
           'neste mês, acima da média de ${fmtValor(mediaDela)} dos últimos '
           '3 meses',
       alerta: true,
+      noCartao: false,
+      alvo: (TipoCategoria.compra, maisCresceu),
     ));
   }
 
@@ -124,7 +146,9 @@ List<Insight> insights({
     r.add((
       texto: 'Aniversário de ${g.nome} em ${meses[proximo - 1]}: '
           'reserve um valor',
-      alerta: false
+      alerta: false,
+      noCartao: false,
+      alvo: null,
     ));
   }
 
@@ -133,6 +157,8 @@ List<Insight> insights({
       texto: 'A previsão do mês que vem passa do teto em '
           '${fmtValor(previsao - teto)}',
       alerta: true,
+      noCartao: false,
+      alvo: null,
     ));
   }
   return r;
