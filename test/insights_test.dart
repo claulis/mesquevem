@@ -203,6 +203,7 @@ void main() {
     await tester.runAsync(() async {
       await store.carregar();
       await store.editarCategoria(TipoCategoria.compra, 'Lazer', 'Lazer', 10);
+      await store.definirTeto(5000); // mais insights: ritmo e por dia
       await store.salvarCompra(
           Compra(DateTime.now(), 30, descricao: 'Cinema', categoria: 'Lazer'));
     });
@@ -216,9 +217,19 @@ void main() {
             of: destaque,
             matching: find.text('Lazer passou do limite em R\$ 20,00')),
         findsOneWidget);
-    await tester.tap(destaque);
+    await tester.tap(find.descendant(
+        of: destaque, matching: find.textContaining('passou do limite')));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Lazer'), findsOneWidget);
     expect(find.text('Cinema'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // os demais insights: botão próprio com o total (não um "+N" solto)
+    final n = insightsDe(store, DateTime.now()).length;
+    expect(n, greaterThan(1));
+    await tester.tap(find.text('Ver todos os $n insights'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Insights'), findsOneWidget);
   });
 }

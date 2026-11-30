@@ -423,13 +423,25 @@ class _HomePageState extends State<HomePage> {
                               ? const Icon(Icons.warning_amber, color: corAcima)
                               : const Icon(Icons.lightbulb_outline),
                           title: Text(destaque.texto),
-                          trailing:
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                            if (nInsights > 1)
-                              Text('+${nInsights - 1}',
-                                  style: tema.labelMedium),
-                            const Icon(Icons.chevron_right),
-                          ]),
+                          // o toque no card abre os gastos do aviso; os outros
+                          // insights têm botão próprio (antes "+2" confundia)
+                          subtitle: nInsights > 1
+                              ? Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero),
+                                    onPressed: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) =>
+                                                const InsightsPage())),
+                                    child: Text(
+                                        'Ver todos os $nInsights insights'),
+                                  ),
+                                )
+                              : null,
+                          trailing: const Icon(Icons.chevron_right),
                           onTap: () => abrirInsight(context, destaque),
                         ),
                       ),
