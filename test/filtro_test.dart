@@ -40,6 +40,40 @@ void main() {
     expect(filtrar(cs, texto: 'cinema', gastador: 'a'), isEmpty);
   });
 
+  group('agrupar', () {
+    final d1 = DateTime(2026, 3, 1), d2 = DateTime(2026, 3, 2);
+    Compra c(DateTime d, String id, {String g = '', String desc = 'Pizza'}) =>
+        Compra(d, 10, id: id, descricao: desc, gastador: g);
+
+    test('mais recente primeiro; no mesmo dia, o lançado por último', () {
+      final cs = [
+        c(d1, '1000000000-0'),
+        c(d2, '1000000000-1', desc: 'a'),
+        c(d2, '5000000000-0', desc: 'b'),
+      ];
+      expect([for (final g in agrupar(cs)) g.single.descricao],
+          ['b', 'a', 'Pizza']);
+      expect([for (final g in agrupar(cs, recentes: false)) g.single.descricao],
+          ['Pizza', 'a', 'b']);
+    });
+
+    test('junta a divisão e separa o resto', () {
+      final cs = [
+        c(d1, '1000000000-0', g: 'ana'),
+        c(d1, '1000000100-1', g: 'caio'),
+        c(d1, '9000000000-0', g: 'bia'), // mesmo gasto, outro lançamento
+        c(d1, '9000000100-1', g: 'bia'), // mesmo gastador: não é divisão
+        c(d1, '1000000200-2', g: 'leo', desc: 'Outro'),
+        c(d1, 'antigo-1', g: 'ana'), // sem instante
+        c(d1, 'antigo-2', g: 'caio'),
+      ];
+      final gs = agrupar(cs);
+      expect(gs.map((g) => g.length).toList()..sort(), [1, 1, 1, 1, 1, 2]);
+      expect(gs.firstWhere((g) => g.length == 2).map((x) => x.gastador),
+          containsAll(['ana', 'caio']));
+    });
+  });
+
   group('sugestões do gasto novo', () {
     final cs = [
       Compra(DateTime(2026, 9, 1), 30, descricao: 'Supermercado'),

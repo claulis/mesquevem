@@ -1,6 +1,10 @@
 var _seq = 0;
 String novoId() => '${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
+/// Instante (microssegundos) em que o gasto foi criado: o id começa por ele
+/// ([novoId]). Id sem instante (backup antigo): 0.
+int instanteDe(Compra c) => int.tryParse(c.id.split('-').first) ?? 0;
+
 class Compra {
   // imutável: o Store compartilha compras entre o estado antigo e o novo
   final String id;

@@ -334,4 +334,38 @@ void main() {
     expect((novo.data.year, novo.data.month, novo.data.day),
         (hoje.year, hoje.month, hoje.day));
   });
+
+  testWidgets('gasto dividido vira resumo com total e abre o rateio',
+      (tester) async {
+    final (store, _) = await abrir(tester, compras: [
+      Compra(DateTime(2026, 3, 1), 30, id: '1000000000-0', descricao: 'Pizza'),
+      Compra(DateTime(2026, 3, 5), 25,
+          id: '2000000000-0', descricao: 'Feira', gastador: 'ana'),
+      Compra(DateTime(2026, 3, 5), 15,
+          id: '2000000001-1', descricao: 'Feira', gastador: 'caio'),
+    ]);
+    await tester.runAsync(() async {
+      for (final (n, id) in [('Ana', 'ana'), ('Caio', 'caio')]) {
+        await store.salvarGastador(
+            Gastador(n, DateTime(1990), Sexo.values.first, id: id));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Feira'), findsOneWidget);
+    expect(find.textContaining('dividido entre 2'), findsOneWidget);
+    expect(find.text('R\$ 40,00'), findsOneWidget);
+
+    await tester.tap(find.text('Feira'));
+    await tester.pumpAndSettle();
+    expect(find.text('R\$ 25,00'), findsOneWidget);
+    expect(find.text('R\$ 15,00'), findsOneWidget);
+    expect(find.textContaining('Ana'), findsOneWidget);
+
+    // ordem: Feira (dia 5) antes de Pizza (dia 1); o botão inverte
+    double y(String t) => tester.getTopLeft(find.text(t).first).dy;
+    expect(y('Feira'), lessThan(y('Pizza')));
+    await tester.tap(find.byIcon(Icons.arrow_downward));
+    await tester.pumpAndSettle();
+    expect(y('Pizza'), lessThan(y('Feira')));
+  });
 }

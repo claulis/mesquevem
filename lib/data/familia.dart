@@ -7,9 +7,6 @@ import 'repositorio.dart';
 /// Família com celular central: os outros celulares mandam os gastos novos
 /// num "pacote" (arquivo), e o central junta sem duplicar (pelo id).
 
-/// Instante (microssegundos) em que o gasto foi criado: o id começa por ele
-/// ([novoId]). Id sem instante (backup antigo): 0.
-int instanteDe(Compra c) => int.tryParse(c.id.split('-').first) ?? 0;
 
 /// Texto do pacote: só [cs], os gastadores citados neles e as categorias e
 /// eventos usados. Mesmo formato do backup, dentro de {"pacote": 1}.

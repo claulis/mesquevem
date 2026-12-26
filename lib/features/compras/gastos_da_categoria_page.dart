@@ -5,6 +5,7 @@ import '../../data/compra.dart';
 import '../../state/privacidade.dart';
 import '../../state/store.dart';
 import 'compras_page.dart';
+import 'filtro.dart';
 
 /// Gastos de uma categoria, evento ou gastador, aberta pelo toque na tela
 /// principal: os do mês que estava na tela ou, no segundo botão, os de todos
@@ -40,6 +41,7 @@ class _GastosDaCategoriaPageState extends State<GastosDaCategoriaPage> {
             (_todos || (c.data.year == m.year && c.data.month == m.month)))
         .toList();
     final total = lista.fold(0.0, (s, c) => s + c.valor);
+    final grupos = agrupar(lista);
     return Scaffold(
       appBar: AppBar(title: Text(widget.nome)),
       body: Column(children: [
@@ -63,9 +65,9 @@ class _GastosDaCategoriaPageState extends State<GastosDaCategoriaPage> {
           child: lista.isEmpty
               ? const Center(child: Text('Nenhum gasto aqui'))
               : ListView.builder(
-                  itemCount: lista.length,
+                  itemCount: grupos.length,
                   itemBuilder: (context, i) =>
-                      ComprasPage.linha(context, store, lista[i]),
+                      ComprasPage.grupo(context, store, grupos[i]),
                 ),
         ),
       ]),

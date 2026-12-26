@@ -16,7 +16,7 @@
 [![SharedPreferences](https://img.shields.io/badge/dados-SharedPreferences-00897B)](https://pub.dev/packages/shared_preferences)
 [![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/claulis/mesquevem/actions)
 [![Release](https://img.shields.io/github/v/release/claulis/mesquevem?label=vers%C3%A3o&color=009C3B)](https://github.com/claulis/mesquevem/releases/latest)
-[![Testes](https://img.shields.io/badge/testes-211%20passando-brightgreen)](test)
+[![Testes](https://img.shields.io/badge/testes-214%20passando-brightgreen)](test)
 [![Feito com](https://img.shields.io/badge/feito%20com-%E2%98%95%20e%20boletos-FFDF00)](#)
 
 </div>
@@ -224,7 +224,7 @@ lib/
     ├── backup/ · config/  #   backup, fundo, teto, atualizar
     ├── familia/           #   enviar e receber gastos entre celulares
     └── inicio/            #   carga inicial, tela de erro e abas
-test/                      # 211 testes (unidade e widget)
+test/                      # 214 testes (unidade e widget)
 tool/make_icon.py          # gera o ícone (calendário nas cores do Brasil)
 ```
 
@@ -240,7 +240,7 @@ tool/make_icon.py          # gera o ícone (calendário nas cores do Brasil)
 
 ```bash
 flutter pub get
-flutter test        # 211 testes
+flutter test        # 214 testes
 flutter run         # com um celular ou emulador Android conectado
 ```
 

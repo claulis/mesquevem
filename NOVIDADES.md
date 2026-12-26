@@ -1,4 +1,4 @@
-Novidades da v2.1.1: Família mais segura.
-• Em Config → Família, um aviso novo lembra que o arquivo enviado não é criptografado: ele leva os gastos e o nome e aniversário de quem gastou. Mande só para a família.
-• Celular com o relógio adiantado não esconde mais os gastos novos: o que for lançado depois continua aparecendo em "Enviar meus gastos novos".
-• Continua igual: gasto que já estava no central não duplica, e os recorrentes ficam só no celular central.
+Novidades da v2.1.2: lista de Gastos mais clara.
+• Ordem por data: os gastos saem do mais recente para o mais antigo. O botão de seta no topo da tela Gastos inverte a ordem.
+• Gasto dividido entre várias pessoas agora aparece numa linha só, com o nome e o total. Toque nela para ver quanto ficou para cada gastador; cada parte continua podendo ser editada ou excluída.
+• Vale também para a lista de gastos de uma categoria.

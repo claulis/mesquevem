@@ -364,6 +364,31 @@ class ComprasPage extends StatefulWidget {
             edicao: true));
   }
 
+  /// Um grupo de [agrupar]: gasto sozinho vira [linha]; dividido vira um
+  /// resumo (nome e total) que abre a parte de cada gastador.
+  static Widget grupo(BuildContext context, Store store, List<Compra> g) {
+    if (g.length == 1) return linha(context, store, g.first);
+    final c = g.first;
+    return ExpansionTile(
+      key: PageStorageKey(c.id),
+      title: Text(c.descricao.isNotEmpty
+          ? c.descricao
+          : (c.categoria.isNotEmpty ? c.categoria : 'Gasto')),
+      subtitle: Text([
+        fmtData(c.data),
+        c.categoria,
+        c.evento,
+        'dividido entre ${g.length}',
+      ].where((t) => t.isNotEmpty).join(' · ')),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(fmtValor(g.fold(0.0, (s, x) => s + x.valor))),
+        const Icon(Icons.expand_more),
+      ]),
+      childrenPadding: const EdgeInsets.only(left: 16),
+      children: [for (final x in g) linha(context, store, x)],
+    );
+  }
+
   /// Linha de um gasto: toque edita, lixeira exclui. Usada também na lista
   /// de gastos de uma categoria.
   static Widget linha(BuildContext context, Store store, Compra c) => ListTile(
@@ -416,6 +441,7 @@ class ComprasPage extends StatefulWidget {
 
 class _ComprasPageState extends State<ComprasPage> {
   var _pesquisando = false;
+  var _recentes = true; // ordem por data: o mais recente primeiro
   final _texto = TextEditingController();
   DateTimeRange? _periodo;
   String? _evento, _gastador;
@@ -529,8 +555,16 @@ class _ComprasPageState extends State<ComprasPage> {
             gastador: _gastador)
         : store.compras;
     final total = compras.fold(0.0, (s, c) => s + c.valor);
+    final grupos = agrupar(compras, recentes: _recentes);
     return Scaffold(
       appBar: AppBar(title: const Text('Gastos'), actions: [
+        IconButton(
+          icon: Icon(_recentes ? Icons.arrow_downward : Icons.arrow_upward),
+          tooltip: _recentes
+              ? 'Mais recentes primeiro (toque para inverter)'
+              : 'Mais antigos primeiro (toque para inverter)',
+          onPressed: () => setState(() => _recentes = !_recentes),
+        ),
         IconButton(
           icon: Icon(_pesquisando ? Icons.search_off : Icons.search),
           tooltip: _pesquisando ? 'Fechar pesquisa' : 'Pesquisar',
@@ -559,9 +593,9 @@ class _ComprasPageState extends State<ComprasPage> {
                       : 'Toque em + para adicionar'))
               // builder: só monta as linhas visíveis (lista pode ficar longa)
               : ListView.builder(
-                  itemCount: compras.length,
+                  itemCount: grupos.length,
                   itemBuilder: (context, i) =>
-                      ComprasPage.linha(context, store, compras[i]),
+                      ComprasPage.grupo(context, store, grupos[i]),
                 ),
         ),
       ]),
