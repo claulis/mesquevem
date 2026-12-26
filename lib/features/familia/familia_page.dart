@@ -69,7 +69,11 @@ class _FamiliaPageState extends State<FamiliaPage> {
         cancelar: 'Ainda não')) {
       return;
     }
-    final ate = cs.map(instanteDe).reduce((a, b) => a > b ? a : b);
+    // ponytail: limita a agora; um id com relógio adiantado não esconde os
+    // gastos lançados depois (ele vai de novo, e o central não duplica)
+    final agora = DateTime.now().microsecondsSinceEpoch;
+    final maior = cs.map(instanteDe).reduce((a, b) => a > b ? a : b);
+    final ate = maior > agora ? agora : maior;
     try {
       await (await SharedPreferences.getInstance())
           .setInt(chaveEnviadoAte, ate);
@@ -143,7 +147,10 @@ class _FamiliaPageState extends State<FamiliaPage> {
             '• Editar ou apagar depois de enviar não chega ao central: '
             'corrija lá.\n'
             '• Sem nuvem: o arquivo vai por WhatsApp, e-mail ou o que você '
-            'escolher.',
+            'escolher.\n'
+            '• O arquivo não é criptografado: leva os gastos e o nome e '
+            'aniversário de quem gastou. Mande só para a família e apague a '
+            'conversa depois, se quiser.',
             style: pequeno),
         const SizedBox(height: 24),
         Text('Neste celular não é o central?',

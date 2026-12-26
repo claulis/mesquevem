@@ -112,6 +112,24 @@ void main() {
       expect(find.text('Enviar meus gastos novos (1)'), findsOneWidget);
     });
 
+    testWidgets('id com relógio adiantado não esconde os gastos seguintes',
+        (tester) async {
+      final store = await montar(
+          tester,
+          RepositorioMemoria()
+            ..dados.compras.add(Compra(dia, 1, id: '9999999999999999-0')));
+      await tester.tap(find.text('Enviar meus gastos novos (1)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sim, marcar 1 como enviados'));
+      await tester.pumpAndSettle();
+
+      await tester.runAsync(
+          () => store.salvarCompra(Compra(DateTime.now(), 3, descricao: 'c')));
+      await tester.pumpAndSettle();
+      // o do futuro continua novo, e o lançado agora também
+      expect(find.text('Enviar meus gastos novos (2)'), findsOneWidget);
+    });
+
     testWidgets('"Ainda não" deixa os gastos como novos', (tester) async {
       await montar(tester,
           RepositorioMemoria()..dados.compras.add(Compra(dia, 1)));

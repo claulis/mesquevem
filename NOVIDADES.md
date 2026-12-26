@@ -1,5 +1,4 @@
-Novidades da v2.1.0: a família toda num celular só.
-• Novo em Config → Família: quem usa o app em mais de um celular junta tudo no celular central, sem nuvem.
-• Como usar: 1) escolham um celular central (de quem cuida das contas); 2) nos outros, toque em "Enviar meus gastos novos" e mande o arquivo pelo WhatsApp ou e-mail; 3) no central, toque em "Receber gastos de outro celular" e escolha o arquivo.
-• Nada duplica: gasto que já estava no central fica como está, e os gastadores são reconhecidos pelo nome.
-• Gastos recorrentes: cadastre só no celular central, senão aparecem duas vezes.
+Novidades da v2.1.1: Família mais segura.
+• Em Config → Família, um aviso novo lembra que o arquivo enviado não é criptografado: ele leva os gastos e o nome e aniversário de quem gastou. Mande só para a família.
+• Celular com o relógio adiantado não esconde mais os gastos novos: o que for lançado depois continua aparecendo em "Enviar meus gastos novos".
+• Continua igual: gasto que já estava no central não duplica, e os recorrentes ficam só no celular central.
